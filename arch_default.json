@@ -1,0 +1,5 @@
+[
+  // Arch Linux permissive default: no service ownership/request restrictions
+  // are preconfigured. Add entries with "user", "own", and "request" fields
+  // as needed. The service runs with --permissive by default on Arch.
+]

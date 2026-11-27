@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Shadichy <shadichy@blisslabs.org>
+Date: Sun, 22 Nov 2026 00:00:00 +0000
+Subject: [PATCH] daemon: fall back to synthetic context when SO_PEERSEC is
+ unsupported
+
+On non-SELinux kernels (e.g. Arch Linux), getsockopt(SO_PEERSEC) fails
+with ENOPROTOOPT/EOPNOTSUPP. Fall back to a synthetic SELinux-style
+security context so SO_PEERCRED identity can still be used.
+---
+ daemon/daemon.cc | 18 ++++++++++++------
+ 1 file changed, 12 insertions(+), 6 deletions(-)
+
+--- a/daemon/daemon.cc
++++ b/daemon/daemon.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "mojo_service_manager/daemon/daemon.h"
+ 
++#include <cerrno>
+ #include <linux/limits.h>
+ #include <linux/sockios.h>
+ #include <pwd.h>
+@@ -258,15 +259,20 @@
+   // TODO(b/333323875): Don't get `security_context` after migration.
+   char buf[NAME_MAX] = {};
+   len = NAME_MAX;
+-  if (delegate_->GetSockOpt(peer, SOL_SOCKET, SO_PEERSEC, &buf, &len) < 0) {
++  if (delegate_->GetSockOpt(peer, SOL_SOCKET, SO_PEERSEC, &buf, &len) == 0) {
++    identity->security_context = GetSEContextStringFromChar(buf, len);
++    if (identity->security_context.size() == 0) {
++      LOG(ERROR) << "The length of security context gotten from socket is 0.";
++      return nullptr;
++    }
++  } else if (errno == ENOPROTOOPT || errno == EOPNOTSUPP) {
++    // Non-SELinux kernels do not support SO_PEERSEC. Fall back to the
++    // SO_PEERCRED identity with a synthetic security context.
++    identity->security_context = "u:r:cros_arch_peer:s0";
++  } else {
+     PLOG(ERROR) << "Failed to get SO_PEERSEC from peer socket.";
+     return nullptr;
+   }
+-  identity->security_context = GetSEContextStringFromChar(buf, len);
+-  if (identity->security_context.size() == 0) {
+-    LOG(ERROR) << "The length of security context gotten from socket is 0.";
+-    return nullptr;
+-  }
+   return identity;
+ }
+ 
+-- 
+2.47.0

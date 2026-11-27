@@ -1,0 +1,29 @@
+--- a/common-mk/install_seccomp_policy.gni
++++ b/common-mk/install_seccomp_policy.gni
+@@ -21,10 +21,14 @@
+     # Since data is required under `/build/${BOARD}`, this compiler will be
+     # invoked in the compile stage instead of the pre-submit stage.
+ 
+-    inputs = [ getenv("SYSROOT") + "/build/share/constants.json" ]
+-
+-    # We need the architecture-specific `constants.json` file that contains the
+-    # mapping of syscall names to numbers.
+-    # Ref: https://github.com/google/minijail/blob/HEAD/tools/README.md#compile_seccomp_policypy
++    _sysroot = getenv("SYSROOT")
++    if (_sysroot == "" || _sysroot == "/") {
++      _arch_json = "/usr/share/minijail/constants.json"
++    } else {
++      _arch_json = _sysroot + "/build/share/constants.json"
++    }
++    inputs = [ _arch_json ]
++    # Mapping of syscall names to numbers; Arch ships this in minijail.
++    # Ref: https://github.com/google/minijail/blob/HEAD/tools/README.md#compile_seccomp_policypy
+ 
+     outputs = [ "${target_gen_dir}/seccomp/{{source_name_part}}.bpf.policy" ]
+     args = [
+       "--arch-json",
+-      inputs[0],
++      _arch_json,
+       "{{source}}",
+       outputs[0],
+     ]

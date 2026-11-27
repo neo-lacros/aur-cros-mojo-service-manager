@@ -1,0 +1,14 @@
+--- a/common-mk/mojom_bindings_generator.gni
++++ b/common-mk/mojom_bindings_generator.gni
+@@ -367,9 +367,9 @@
+     if (defined(invoker.install_package)) {
+       install_path = "lib"
+     }
+-    deps = [ ":${target_gen_name}" ]
++    public_deps = [ ":${target_gen_name}" ]
+     if (defined(invoker.deps)) {
+-      deps += invoker.deps
++      deps = invoker.deps
+     }
+ 
+     sources = get_target_outputs(":${target_gen_name}")

@@ -1,0 +1,11 @@
+--- a/fake/BUILD.gn
++++ b/fake/BUILD.gn
+@@ -35,7 +35,7 @@
+     ":mojo_service_manager_fake",
+     "//mojo_service_manager/lib/mojom:libmojo_service_manager-mojom",
+   ]
+-  install_path = "/build/lib"
++  install_path = "lib"
+ }
+ 
+ generate_pkg_config("mojo_service_manager_fake") {
