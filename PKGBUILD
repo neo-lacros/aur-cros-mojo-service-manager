@@ -8,7 +8,7 @@ arch=('x86_64')
 url='https://chromium.googlesource.com/chromiumos/platform2/+/HEAD/mojo_service_manager'
 license=('BSD-3-Clause')
 depends=('abseil-cpp' 'cros-libbrillo' 'cros-libchrome' 'cros-vboot-reference')
-makedepends=('cros-common-mk' 'cros-system-api' 'gn' 'ninja' 'clang' 'lld' 'llvm' 'compiler-rt' 'git' 'pkgconf' 'python')
+makedepends=('cros-common-mk' 'cros-system-api' 'gn' 'ninja' 'clang' 'lld' 'llvm' 'compiler-rt' 'git' 'pkgconf' 'python' 'cros-dbus-client-headers' 'cros-protofiles' )
 options=('!lto' 'staticlibs')
 source=(
   'git+https://chromium.googlesource.com/chromiumos/platform2.git#branch=main'
@@ -69,6 +69,8 @@ build() {
   export AR=llvm-ar
   export NM=llvm-nm
   export PKG_CONFIG_IGNORE_CONFLICTS=1
+  # libc++ no longer includes <cstring>/<cstdint> transitively.
+  export CXXFLAGS="${CXXFLAGS:-} -include cstring -include cstdint"
   export CROS_COMMON_MK_DIR="${srcdir}/cros-common-mk-patched"
 
   rm -rf "${srcdir}/out"
